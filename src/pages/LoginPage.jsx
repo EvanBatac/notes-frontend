@@ -18,8 +18,8 @@ export default function LoginPage() {
         password,
       });
       console.log(res.data);
-      localStorage.setItem('token', res.data.token);
-      console.log(localStorage.getItem('token'))
+      localStorage.setItem("token", res.data.token);
+      console.log(localStorage.getItem("token"));
     } catch (error) {
       setError(error.message);
     } finally {
@@ -28,23 +28,39 @@ export default function LoginPage() {
   }
   return (
     <>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          value={email}
-          placeholder="evan@gmail.com"
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input
-          type="password"
-          value={password}
-          placeholder="Enter your password"
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button disabled={isLoading}>
-          {isLoading ? "Loading..." : "Login"}
-        </button>
-      </form>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="bg-white shadow-lg w-full max-w-md rounded-xl p-8">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">
+            Welcome back
+          </h1>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input
+                type="email"
+                value={email}
+                placeholder="evan@gmail.com"
+                className="w-full border border-gary-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+              <input
+                type="password"
+                value={password}
+                placeholder="Enter your password"
+                className="w-full border border-gary-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <button className="w-full bg-blue-600 text-white px-3 py-2 rounded-md hover:bg-blue-700 active:bg-blue-800 transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500" disabled={isLoading}>
+              {isLoading ? "Loading..." : "Login"}
+            </button>
+          </form>
+        </div>
+      </div>
+
       {error && <p className="text-red-500">{error}</p>}
     </>
   );
