@@ -27,6 +27,7 @@ export default function NotesPage() {
   }, []);
   return (
     <>
+    
       {notes.map((note) => (
         <div key={note.id}>
           <h1>{note.title}</h1>
