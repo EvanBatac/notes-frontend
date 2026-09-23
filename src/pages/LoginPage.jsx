@@ -16,6 +16,7 @@ export default function LoginPage() {
     e.preventDefault();
 
     if (!email.trim()) return;
+    if (!password.trim()) return;
     try {
       setIsLoading(true);
       const res = await axios.post("http://localhost:3000/auth/login", {
