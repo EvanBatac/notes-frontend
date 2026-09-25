@@ -3,16 +3,20 @@ import { useEffect, useState } from "react";
 import NoteCard from "../components/NoteCard";
 import NoteForm from "../components/NoteForm";
 import { useAuth } from "../context/AuthContext";
+import { toast } from "react-hot-toast";
+import Spinner from "../components/Spinner";
 
 export default function NotesPage() {
   const [notes, setNotes] = useState([]);
   const [isloading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [editingNote, setEditingNote] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const { token } = useAuth();
   function handleNoteCreated(newNote) {
     setNotes((prev) => [...prev, newNote.data]);
+    toast.success("Note created");
   }
   function handleNoteUpdated(updatedNote) {
     setNotes((prev) =>
@@ -21,14 +25,20 @@ export default function NotesPage() {
   }
   async function handleDelete(id) {
     try {
+      setDeletingId(id);
       await axios.delete(`http://localhost:3000/notes/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
       setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
+      toast.success("Note deleted");
     } catch (error) {
-      setError(error.message);
+      const message = error.response?.data?.message ?? error.message;
+      setError(message);
+      toast.error(message);
+    } finally {
+      setDeletingId(null);
     }
   }
   useEffect(() => {
@@ -42,8 +52,11 @@ export default function NotesPage() {
           },
         });
         setNotes(res.data.data);
+        setError(null);
       } catch (error) {
-        setError(error.message);
+        const message = error.response?.data?.message ?? error.message;
+        setError(message);
+        toast.error(`Could not load notes: ${message}`);
       } finally {
         setIsLoading(false);
       }
@@ -52,8 +65,17 @@ export default function NotesPage() {
   }, [token]);
   return (
     <>
-      {isloading && "Loading..."}
-      {error && "Page not found"}
+      {isloading && (
+        <div className="flex items-center justify-center gap-2 p-8 text-gray-600">
+          <Spinner />
+          <span>Loading notes...</span>
+        </div>
+      )}
+      {error && (
+        <div className="mx-auto mb-4 max-w-xl rounded-md bg-red-50 p-4 text-center text-sm text-red-700">
+          {error}
+        </div>
+      )}
       <NoteForm
         key={editingNote?.id ?? "new-note"}
         onNoteCreated={handleNoteCreated}
@@ -67,6 +89,8 @@ export default function NotesPage() {
             key={note.id}
             note={note}
             onDelete={() => handleDelete(note.id)}
+            isDeleting={deletingId === note.id}
+            isDisabled={deletingId !== null}
             onEdit={() => setEditingNote(note)}
           />
         ))}

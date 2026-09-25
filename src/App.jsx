@@ -4,9 +4,11 @@ import RegisterPage from "./pages/RegisterPage";
 import NotesPage from "./pages/NotesPage";
 
 import { Routes, Route } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 function App() {
   return (
     <>
+      <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
       <Routes>
         
         <Route path="/register" element={<RegisterPage />} />

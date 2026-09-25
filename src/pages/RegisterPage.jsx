@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -20,9 +21,10 @@ export default function RegisterPage() {
       setIsLoading(true);
       if (password !== confirmPassword) {
         setError("Password do not match");
+        toast.error("Passwords do not match");
         return;
       }
-      const res = await axios.post("http://localhost:3000/auth/register", {
+      await axios.post("http://localhost:3000/auth/register", {
         email,
         password,
       });
@@ -30,8 +32,11 @@ export default function RegisterPage() {
       setEmail("");
       setPassword("");
       setconfirmPassword("");
+      toast.success("Account created");
     } catch (error) {
-      setError(error.message);
+      const message = error.response?.data?.message ?? error.message;
+      setError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
@@ -39,7 +44,8 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white shadow-md rounded-xl p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Register</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">Register</h1>
+          {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -47,6 +53,7 @@ export default function RegisterPage() {
             </label>
             <input
               value={email}
+              disabled={isLoading}
               onChange={(e) => setEmail(e.target.value)}
               type="email"
               placeholder="evan@test.com"
@@ -59,6 +66,7 @@ export default function RegisterPage() {
             </label>
             <input
               value={password}
+              disabled={isLoading}
               onChange={(e) => setPassword(e.target.value)}
               type="password"
               placeholder="Enter your password"
@@ -71,6 +79,7 @@ export default function RegisterPage() {
             </label>
             <input
               value={confirmPassword}
+              disabled={isLoading}
               onChange={(e) => setconfirmPassword(e.target.value)}
               type="password"
               placeholder="Confirm password"

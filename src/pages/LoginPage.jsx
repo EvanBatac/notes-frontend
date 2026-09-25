@@ -2,6 +2,7 @@ import axios from "axios";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -27,8 +28,11 @@ export default function LoginPage() {
       navigate("/notes");
       setEmail("");
       setPassword("");
+      toast.success("Welcome back");
     } catch (error) {
-      setError(error.message);
+      const message = error.response?.data?.message ?? error.message;
+      setError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
@@ -48,6 +52,7 @@ export default function LoginPage() {
               <input
                 type="email"
                 value={email}
+                disabled={isLoading}
                 placeholder="evan@gmail.com"
                 className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                 onChange={(e) => setEmail(e.target.value)}
@@ -60,6 +65,7 @@ export default function LoginPage() {
               <input
                 type="password"
                 value={password}
+                disabled={isLoading}
                 placeholder="Enter your password"
                 className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                 onChange={(e) => setPassword(e.target.value)}
