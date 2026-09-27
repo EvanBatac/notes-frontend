@@ -30,7 +30,7 @@ export default function NoteForm({
 
       if (editingNote) {
         const res = await axios.patch(
-          `http://localhost:3000/notes/${editingNote.id}`,
+          `${import.meta.env.VITE_API_URL}/notes/${editingNote.id}`,
           { title, content },
           config,
         );
@@ -39,7 +39,7 @@ export default function NoteForm({
         onEditCancelled();
       } else {
         const res = await axios.post(
-          "http://localhost:3000/notes",
+          `${import.meta.env.VITE_API_URL}/notes`,
           { title, content },
           config,
         );

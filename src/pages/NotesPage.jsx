@@ -28,7 +28,7 @@ export default function NotesPage() {
   async function handleDelete(id) {
     try {
       setDeletingId(id);
-      await axios.delete(`http://localhost:3000/notes/${id}`, {
+      await axios.delete(`${import.meta.env.VITE_API_URL}/notes/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -48,7 +48,7 @@ export default function NotesPage() {
       try {
         setIsLoading(true);
 
-        const res = await axios.get("http://localhost:3000/notes", {
+        const res = await axios.get(`${import.meta.env.VITE_API_URL}/notes`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
